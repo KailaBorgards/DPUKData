@@ -1,0 +1,1428 @@
+ #### SEM script again
+## Data
+df_scaled2
+
+
+
+  Education =~ EDUCnew + NACCEDULVLnew
+  Hypertension =~ HYPERTENnew + BPSYS + BPDIAS
+  SocialIsolation =~ MARISTATnew + NACCLIVSnew
+  Depression =~ NACCDEP + NACCGDS + DEPTREATnew
+  Sleep =~ SLEEPAP + RBDnew + INSOMNnew + OTHSLEEPnew
+  Cognition =~ NACCMOCAnew+ NACCUDSD
+
+  
+  "DIABETESnew",
+  "HYPERCHOnew",
+  "NACCBMI",
+  "smokingnew",
+  "NACCANXnew",
+  "NACCTBI",
+  "VISIONnew",
+  "HEARINGnew",
+  "ALCOCCAS"
+
+############################################################################################################################
+######################################################### EDUCATION ########################################################
+############################################################################################################################
+
+
+Edu_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+  Education =~ EDUCnew + NACCEDULVLnew
+
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*Education + NACCAGE + NACCSEX
+  GM ~ a2*Education + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*Education + NACCAGE + NACCSEX
+  WMH ~ a4*Education + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*Education + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*Education +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+  
+################################
+  # 7. Pairwise comparisons of
+  #    indirect effects
+  ################################
+
+  diff_TCV_GM  := ind_TCV - ind_GM
+  diff_TCV_HIP := ind_TCV - ind_HIP
+  diff_TCV_WMH := ind_TCV - ind_WMH
+  diff_TCV_TWM := ind_TCV - ind_TWM
+
+  diff_GM_HIP  := ind_GM - ind_HIP
+  diff_GM_WMH  := ind_GM - ind_WMH
+  diff_GM_TWM  := ind_GM - ind_TWM
+
+  diff_HIP_WMH := ind_HIP - ind_WMH
+  diff_HIP_TWM := ind_HIP - ind_TWM
+
+  diff_WMH_TWM := ind_WMH - ind_TWM
+'
+
+  fit_edu <- sem(
+    Edu_Model,
+    data = df_scaled2,
+    estimator = "MLR",
+    missing = "fiml",
+    std.lv = TRUE,
+    fixed.x = TRUE
+  )
+  
+
+summary(
+  fit_edu,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### HYPERTENSION ########################################################
+############################################################################################################################
+
+
+bp_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+  hypertension =~ HYPERTENnew + BPSYS + BPDIAS
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*hypertension + NACCAGE + NACCSEX
+  GM ~ a2*hypertension + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*hypertension + NACCAGE + NACCSEX
+  WMH ~ a4*hypertension + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*hypertension + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*hypertension +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+fit_bp <- sem(
+  bp_Model,
+  data = df_scaled2,
+  estimator = "WLSMV",
+  verbose = T,
+  ordered = categorical_vars,
+  std.lv = TRUE
+)
+
+
+summary(
+  fit_bp,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+############################################################################################################################
+######################################################### CHOLESTEROL ########################################################
+############################################################################################################################
+
+
+ch_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*HYPERCHOnew + NACCAGE + NACCSEX
+  GM ~ a2*HYPERCHOnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*HYPERCHOnew + NACCAGE + NACCSEX
+  WMH ~ a4*HYPERCHOnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*HYPERCHOnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*HYPERCHOnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_ch <- sem(
+  ch_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_ch,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+############################################################################################################################
+######################################################### Social ########################################################
+############################################################################################################################
+
+#social =~ MARISTATnew + NACCLIVSnew
+
+si_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+  
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*NACCLIVSnew + NACCAGE + NACCSEX
+  GM ~ a2*NACCLIVSnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*NACCLIVSnew + NACCAGE + NACCSEX
+  WMH ~ a4*NACCLIVSnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*NACCLIVSnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*NACCLIVSnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_si <- sem(
+  si_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_si,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### SMOKING ########################################################
+############################################################################################################################
+
+
+smk_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*TOBAC30 + NACCAGE + NACCSEX
+  GM ~ a2*smokingnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*smokingnew + NACCAGE + NACCSEX
+  WMH ~ a4*smokingnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*smokingnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*smokingnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_smk <- sem(
+  smk_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_smk,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+############################################################################################################################
+######################################################### ALCOHOL ########################################################
+############################################################################################################################
+
+
+alc_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*ALCOCCAS + NACCAGE + NACCSEX
+  GM ~ a2*ALCOCCAS + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*ALCOCCAS + NACCAGE + NACCSEX
+  WMH ~ a4*ALCOCCAS + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*ALCOCCAS + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*ALCOCCAS +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_alc <- sem(
+  alc_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_alc,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### DEPRESSION ########################################################
+############################################################################################################################
+
+
+dep_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+  depression =~ NACCDEP + NACCGDS + DEPTREATnew
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*depression + NACCAGE + NACCSEX
+  GM ~ a2*depression + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*depression + NACCAGE + NACCSEX
+  WMH ~ a4*depression + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*depression + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*depression +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_dep <- sem(
+  dep_Model,
+  data = df_scaled2,
+  estimator = "WLSMV",
+  verbose = T,
+  ordered = categorical_vars,
+  std.lv = TRUE
+)
+
+summary(
+  fit_dep,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### ANXIETY ########################################################
+############################################################################################################################
+
+
+anx_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*NACCANXnew + NACCAGE + NACCSEX
+  GM ~ a2*NACCANXnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*NACCANXnew + NACCAGE + NACCSEX
+  WMH ~ a4*NACCANXnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*NACCANXnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*NACCANXnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_anx <- sem(
+  anx_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+summary(
+  fit_anx,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### TBI ########################################################
+############################################################################################################################
+
+
+tbi_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*NACCTBI + NACCAGE + NACCSEX
+  GM ~ a2*NACCTBI + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*NACCTBI + NACCAGE + NACCSEX
+  WMH ~ a4*NACCTBI + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*NACCTBI + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*NACCTBI +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_tbi <- sem(
+  tbi_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_tbi,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### SLEEP ########################################################
+############################################################################################################################
+
+
+sleep_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+  sleep =~ SLEEPAP + RBDnew + INSOMNnew + OTHSLEEPnew
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*sleep + NACCAGE + NACCSEX
+  GM ~ a2*sleep + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*sleep + NACCAGE + NACCSEX
+  WMH ~ a4*sleep + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*sleep + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*sleep +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_sleep <- sem(
+  sleep_Model,
+  data = df_scaled2,
+  estimator = "WLSMV",
+  verbose = T,
+  ordered = categorical_vars,
+  std.lv = TRUE
+)
+
+summary(
+  fit_sleep,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### Diabetes ########################################################
+############################################################################################################################
+
+
+diab_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*DIABETESnew + NACCAGE + NACCSEX
+  GM ~ a2*DIABETESnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*DIABETESnew + NACCAGE + NACCSEX
+  WMH ~ a4*DIABETESnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*DIABETESnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*DIABETESnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+fit_diab <- sem(
+  diab_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_diab,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+
+############################################################################################################################
+######################################################### OBESITY ########################################################
+############################################################################################################################
+
+
+bmi_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*NACCBMI + NACCAGE + NACCSEX
+  GM ~ a2*NACCBMI + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*NACCBMI + NACCAGE + NACCSEX
+  WMH ~ a4*NACCBMI + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*NACCBMI + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*NACCBMI +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_bmi <- sem(
+  bmi_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_bmi,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+############################################################################################################################
+######################################################### HEARING ########################################################
+############################################################################################################################
+
+
+hear_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*HEARINGnew + NACCAGE + NACCSEX
+  GM ~ a2*HEARINGnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*HEARINGnew + NACCAGE + NACCSEX
+  WMH ~ a4*HEARINGnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*HEARINGnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*HEARINGnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_heat <- sem(
+  hear_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_hear,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+############################################################################################################################
+######################################################### VISION ########################################################
+############################################################################################################################
+
+
+vis_Model <- '
+  ################################
+  # 1. Measurement models
+  ################################
+
+  cognition =~ NACCMOCAnew + NACCUDSD
+
+  ################################
+  # 2. Paths from lifestyle
+  #    to the six mediators
+  ################################
+
+  CEREBRUMTCV ~ a1*VISIONnew + NACCAGE + NACCSEX
+  GM ~ a2*VISIONnew + NACCAGE + NACCSEX
+  HIPPOCAMPUS ~ a3*VISIONnew + NACCAGE + NACCSEX
+  WMH ~ a4*VISIONnew + NACCAGE + NACCSEX
+  CEREBRALWHITEMATTER ~ a5*VISIONnew + NACCAGE + NACCSEX
+  
+  CEREBRUMTCV ~~ GM
+  CEREBRUMTCV ~~ CEREBRALWHITEMATTER
+  GM ~~ CEREBRALWHITEMATTER
+  GM ~~ HIPPOCAMPUS
+  HIPPOCAMPUS ~~ CEREBRALWHITEMATTER
+  HIPPOCAMPUS ~~ CEREBRUMTCV
+  
+  ################################
+  # 3. Paths to cognition
+  ################################
+
+  cognition ~ c_prime*VISIONnew +
+              b1*CEREBRUMTCV + b2*GM +
+              b3*HIPPOCAMPUS + b4*WMH +
+              b5*CEREBRALWHITEMATTER +
+              NACCAGE + NACCSEX
+
+
+  ################################
+  # 4. Indirect effects
+  ################################
+
+  ind_TCV := a1*b1
+  ind_GM := a2*b2
+  ind_HIP := a3*b3
+  ind_WMH := a4*b4
+  ind_TWM := a5*b5
+
+
+  ################################
+  # 5. Total indirect effect
+  ################################
+
+  total_indirect := ind_TCV + ind_GM +
+                    ind_HIP + ind_WMH +
+                    ind_TWM
+
+
+  ################################
+  # 6. Total effect
+  ################################
+
+  total_effect := c_prime + total_indirect
+
+'
+
+fit_vis <- sem(
+  vis_Model,
+  data = df_scaled2,
+  estimator = "MLR",
+  missing = "fiml",
+  std.lv = TRUE,
+  fixed.x = TRUE
+)
+
+summary(
+  fit_vis,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+############################################################################################################################
+######################################################### OUTPUT Tables ########################################################
+############################################################################################################################
+fit_bp; fit_ch; fit_edu; fit_vis; fit_hear; fit_bmi; fit_si; fit_sleep; fit_dep; fit_anx; fit_diab; fit_alc; fit_smk; fit_tbi #14
+
+
+####################################
+# 1. INSERT YOUR MODELS HERE
+####################################
+
+models <- list(
+  Education = fit_edu,
+  TBI = fit_tbi,
+  BP = fit_bp,
+  Cholesterol = fit_ch,
+  Vision = fit_vis,
+  Hearing = fit_hear,
+  BMI = fit_bmi,
+  Social = fit_si,
+  Sleep = fit_sleep,
+  Depression = fit_dep,
+  Anxiety = fit_anx,
+  Diabetes = fit_diab,
+  Alcohol = fit_alc,
+  Smoking = fit_smk 
+  
+  
+  # Add more models here
+)
+
+####################################
+# 2. LOOP THROUGH ALL MODELS
+####################################
+
+for (model_name in names(models)) {
+  
+  fit <- models[[model_name]]
+  
+  ####################################
+  # TABLE 1: Parameter estimates
+  ####################################
+  
+  parameter_table <- parameterEstimates(
+    fit, standardized = TRUE
+  ) %>%
+    filter(op %in% c("~", ":=", "~~")) %>%
+    mutate(Significance = case_when(
+      pvalue < 0.001 ~ "***",
+      pvalue < 0.01 ~ "**",
+      pvalue < 0.05 ~ "*",
+      TRUE ~ ""
+    )) %>%
+    select(
+      Predictor = lhs,
+      Relationship = op,
+      Outcome = rhs,
+      Estimate = est,
+      'Std. Est.' = std.all,
+      SE = se,
+      z = z,
+      'p-value' = pvalue,
+      Significance
+    )
+  
+  table1 <- kable(
+    parameter_table,
+    format = "html",
+    digits = 3,
+    caption = paste(model_name, "- SEM Parameter Estimates")
+  ) %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed"),
+      full_width = FALSE,
+      position = "center"
+    )
+  
+  ####################################
+  # TABLE 2: Model fit indices
+  ####################################
+  
+  fit_table <- data.frame(
+    Measure = c(
+      "Chi-square",
+      "Degrees of Freedom",
+      "p-value",
+      "CFI (robust)",
+      "TLI (robust)",
+      "SRMR",
+      "RMSEA (robust)",
+      "BIC"
+    ),
+    Value = round(
+      fitMeasures(
+        fit,
+        c("chisq", "df", "pvalue",
+          "cfi.robust", "tli.robust",
+          "srmr", "rmsea.robust", "bic")
+      ),
+      3
+    )
+  )
+  
+  table2 <- kable(
+    fit_table,
+    format = "html",
+    caption = paste(model_name, "- SEM Model Fit Indices")
+  ) %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed"),
+      full_width = FALSE,
+      position = "center"
+    )
+  
+  ####################################
+  # 3. DISPLAY BOTH TABLES
+  ####################################
+  
+  print(table1)
+  print(table2)
+}
+
+
+
+library(semPlot)
+
+semPaths(
+  fit_edu,
+  what = "std",
+  whatLabels = "std",
+  style = "lisrel",
+  layout = "tree2",
+  rotation = 2,
+  color = "white",
+  border.color = "black",
+  edge.color = "black",
+  label.color = "black",
+  posCol = "black",
+  negCol = "black",
+  residuals = FALSE,
+  intercepts = FALSE,
+  edge.label.cex = 0.8,
+  sizeMan = 6,
+  sizeLat = 8
+)
+
+
+###############################
+
+fit_indices <- c(
+  "chisq", "df", "pvalue.scaled",
+  "cfi.scaled", "tli.scaled",
+  "srmr", "rmsea.scaled", "bic"
+)
+
+fit_table_combined <- sapply(
+  models,
+  function(fit) {
+    fitMeasures(fit, fit_indices)
+  }
+)
+
+fit_table_combined <- data.frame(
+  Measure = c(
+    "Chi-square",
+    "Degrees of Freedom",
+    "p-value",
+    "CFI (scaled)",
+    "TLI (scaled)",
+    "SRMR",
+    "RMSEA (scaled)",
+    "BIC"
+  ),
+  round(fit_table_combined, 3),
+  check.names = FALSE
+)
+
+####################################
+# 3. PRINT COMBINED TABLE
+####################################
+
+kable(
+  fit_table_combined,
+  format = "html",
+  caption = "Model Fit Indices Across 14 SEMs",
+  digits = 3
+) %>%
+  kable_styling(
+    bootstrap_options = c(
+      "striped", "hover", "condensed"
+    ),
+    full_width = FALSE,
+    position = "center"
+  )
+
+
+
