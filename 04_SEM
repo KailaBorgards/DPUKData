@@ -1026,7 +1026,7 @@ hear_Model <- '
 
 fit_hear <- cfa(hear_Model, data = data_merged_scaled, missing = "fiml", verbose = T, optim.method = "BFGS")
 summary(fit_hear, fit.measures = T, standardized = T)
-
+table(data_merged$NACCSEX)
 
 ############################################################################################################################
 ######################################################### VISION ########################################################
@@ -1124,7 +1124,8 @@ models <- list(
   Anxiety = fit_anx,
   Diabetes = fit_diab,
   Alcohol = fit_alc,
-  Smoking = fit_smk
+  Smoking = fit_smk 
+
   
   # Add more models here
 )
@@ -1243,3 +1244,77 @@ semPaths(
   sizeMan = 6,
   sizeLat = 8
 )
+
+
+###############################
+
+fit_indices <- c(
+  "chisq", "df", "pvalue",
+  "cfi.robust", "tli.robust",
+  "srmr", "rmsea.robust", "bic"
+)
+
+fit_table_combined <- sapply(
+  models,
+  function(fit) {
+    fitMeasures(fit, fit_indices)
+  }
+)
+
+fit_table_combined <- data.frame(
+  Measure = c(
+    "Chi-square",
+    "Degrees of Freedom",
+    "p-value",
+    "CFI (robust)",
+    "TLI (robust)",
+    "SRMR",
+    "RMSEA (robust)",
+    "BIC"
+  ),
+  round(fit_table_combined, 3),
+  check.names = FALSE
+)
+
+####################################
+# 3. PRINT COMBINED TABLE
+####################################
+
+kable(
+  fit_table_combined,
+  format = "html",
+  caption = "Model Fit Indices Across 14 SEMs",
+  digits = 3
+) %>%
+  kable_styling(
+    bootstrap_options = c(
+      "striped", "hover", "condensed"
+    ),
+    full_width = FALSE,
+    position = "center"
+  )
+
+
+
+### Plot correlation Matirx
+names(data_merged_scaled)[!sapply(data_merged_scaled, is.numeric)]
+dataset_cor <- data_merged_scaled %>%
+  select(-NACCID, -SCANDT, -LHCEREBRALWHITEMATTER, -RHCEREBRALWHITEMATTER, -VISIT)
+
+names(data_merged_scaled)
+
+cov_matrix <- cor(dataset_cor, use = "pairwise.complete.obs")
+which(is.na(cov_matrix), arr.ind = T)
+
+
+results <- psych::corr.test(
+  dataset_cor,
+  use = "pairwise",
+  adjust = "none"
+)
+
+cor_matrix <- results$r
+p_matrix <- results$p
+
+corrplot(cor_matrix, method = "color", type = "upper", p.mat = p_matrix, sig.level = c(0.001, 0.01, 0.05), insig = "label_sig", pch.cex = 1.2, pch.col = "black", diag = F)
+corrplot(cor_matrix, method = "color", type = "upper", p.mat = p_matrix, sig.level = 0.05, insig = "blank", tl.col = "black", diag = F)
