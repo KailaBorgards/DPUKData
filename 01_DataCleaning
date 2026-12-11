@@ -230,14 +230,15 @@ ALCOHOL_mapping <- c("0" = 1, "2" = 2, "1" = 3, "9" = NA, "-4"=NA)
 datalsbc$ALCOHOLnew <- unname(
   ALCOHOL_mapping[as.character(datalsbc$ALCOHOL)]
 )
+table(datalsbc$ALCOHOL)
 
 
 ### Depression Variables
 'Excluding NACCADEP, because unclear if no means no depression or untreated depression
 '
 
-datalsbc$NACCADEP[datalsbc$NACCADEP == 9] <- NA
-datalsbc$NACCADEP[datalsbc$NACCADEP == -4] <- NA
+datalsbc$NACCDEP[datalsbc$NACCDEP == 9] <- NA
+datalsbc$NACCDEP[datalsbc$NACCDEP == -4] <- NA
 
 # Assumption that inactive is worse than active, worth discussing, because it could mean younger onset or now healthy
 MAJORDEP_mapping <- c("0" = 1, "2" = 2, "1" = 3, "9" = NA, "-4"=NA)
@@ -266,6 +267,7 @@ DEPTREAT_mapping <- c("0" = 2, "1" = 1, "8" = 0, "-4"=NA)
 datalsbc$DEPTREATnew <- unname(
   DEPTREAT_mapping[as.character(datalsbc$DEPTREAT)]
 )
+
 
 ### Anxiety Variables
 'Excluding NACCAANX, because unclear if no means no anxiety or untreated anxiety
@@ -314,8 +316,8 @@ datalsbc$TBInew <- unname(
   TBI_mapping[as.character(datalsbc$TBI)]
 )
 
-datalsbc$TBIBRIEF[datalsbc$HEADIMP == 9] <- NA
-datalsbc$TBIBRIEF[datalsbc$HEADIMP == -4] <- NA
+datalsbc$TBIBRIEF[datalsbc$TBIBRIEF == 9] <- NA
+datalsbc$TBIBRIEF[datalsbc$TBIBRIEF == -4] <- NA
 
 TRAUMBRF_mapping <- c("0" = 1, "2" = 2, "1" = 3, "9" = NA, "-4"=NA)
 datalsbc$TRAUMBRFnew <- unname(
@@ -453,5 +455,5 @@ datalsnew <- subset(datalsbc, select = c(NACCID, NACCAGE, NACCSEX,
                                         VISIONnew, VISWCORRnew,
                                         DECCLCOG, NACCMMSEnew, NACCMOCAnew, NACCMOCBnew, NORMCOGnew, DEMENTED, MCI, NACCUDSD))
 
-
+ncol(datalsnew)
 
