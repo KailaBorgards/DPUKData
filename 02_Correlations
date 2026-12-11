@@ -43,7 +43,8 @@ names(df_plot)[
 
 ## New subset only for plot, removing ID
 
-df_plot <- subset(df_cleanp, select = c( EDUCnew, NACCEDULVLnew,
+df_plot <- subset(df_cleanp, select = c(
+                                        EDUCnew, NACCEDULVLnew,
                                         HYPERTENnew, HYPERTnew, BPSYS, BPDIAS,
                                         DIABETESnew,
                                         HYPERCHOnew, HYPCHOL,
