@@ -1,0 +1,147 @@
+###### Correlations
+
+## Delete DEMENTED and NORMCOGnew because they are derivatives of NACCUDSD
+cog <- '
+    Cognition =~ DECCLCOG+ NACCMOCAnew+ NACCUDSD
+'
+
+fitcfacog <- cfa(
+  cog,
+  data = df_scaled,
+  estimator = "WLSMV",
+  ordered = categorical_vars,
+  std.lv = TRUE
+)
+
+summary(fitcfacog, standardized = TRUE, fit.measures = TRUE)
+
+
+modelcfa3 <- '
+  Education =~ EDUCnew + NACCEDULVLnew
+  Hypertension =~ HYPERTENnew + BPSYS + BPDIAS
+  SocialIsolation =~ MARISTATnew + NACCLIVSnew
+  Depression =~ NACCDEP + NACCGDS + DEPTREATnew
+  Sleep =~ SLEEPAP + RBDnew + INSOMNnew + OTHSLEEPnew
+  Cognition =~  NACCMOCAnew+ NACCUDSD
+'
+
+
+# Extract names of latent factors
+latent_vars <- lavNames(lavaanify(modelcfa3), type = "lv")
+
+# Specify additional manifest variables
+manifest_vars2 <- c(
+  "DIABETESnew",
+  "HYPERCHOnew",
+  "NACCBMI",
+  "smokingnew",
+  "NACCANXnew",
+  "NACCTBI",
+  "VISIONnew",
+  "HEARINGnew",
+  "ALCOCCAS",
+  "CEREBRUMTCV",
+  "GM",
+  "HIPPOCAMPUS",
+  "WMH",
+  "CEREBRALWHITEMATTER"
+)
+'Alcoholnew correlated like a healthy habits which is weird because this captures alcohol abuse, so remove for now but discuss'
+
+# Combine latent and manifest variable names
+all_vars <- c(latent_vars, manifest_vars2)
+
+# Generate all possible covariance pairs
+cov_syntax <- combn(
+  all_vars, 2,
+  FUN = function(x) paste(x, collapse = " ~~ ")
+)
+
+# Combine measurement model and covariance syntax
+model_cor <- paste(
+  modelcfa3,
+  paste(cov_syntax, collapse = "\n"),
+  sep = "\n"
+)
+
+cat(model_cor)
+
+'
+df_cor3 <- df_cor2 %>%
+  select(-NACCID, -SCANDT)
+df_scaled2 <- as.data.frame(scale(df_cor3))
+'
+
+fit_cor <- sem(
+  model_cor,
+  data = df_scaled2,
+  estimator = "WLSMV",
+  ordered = categorical_vars,
+  std.lv = TRUE,
+  fixed.x = FALSE
+)
+
+summary(fit_cor,
+        standardized = TRUE,
+        fit.measures = TRUE)
+
+
+
+#### plot
+std <- standardizedSolution(fit_cor)
+
+# Extract correlations between variables of interest
+cors <- subset(
+  std,
+  op == "~~" &
+    lhs %in% all_vars &
+    rhs %in% all_vars &
+    lhs != rhs
+)
+
+# Create empty correlation matrix
+cor_matrix <- diag(length(all_vars))
+dimnames(cor_matrix) <- list(all_vars, all_vars)
+
+# Populate the correlation matrix
+for (i in seq_len(nrow(cors))) {
+  cor_matrix[cors$lhs[i], cors$rhs[i]] <- cors$est.std[i]
+  cor_matrix[cors$rhs[i], cors$lhs[i]] <- cors$est.std[i]
+}
+
+round(cor_matrix, 3)
+
+
+std <- standardizedSolution(fit_cor)
+
+p_matrix <- matrix(
+  NA_real_,
+  nrow = length(all_vars),
+  ncol = length(all_vars),
+  dimnames = list(all_vars, all_vars)
+)
+
+for (i in seq_len(nrow(std))) {
+  if (std$op[i] == "~~" &&
+      std$lhs[i] %in% all_vars &&
+      std$rhs[i] %in% all_vars &&
+      std$lhs[i] != std$rhs[i]) {
+    
+    p_matrix[std$lhs[i], std$rhs[i]] <- std$pvalue[i]
+    p_matrix[std$rhs[i], std$lhs[i]] <- std$pvalue[i]
+  }
+}
+
+diag(p_matrix) <- 0
+
+corrplot(
+  cor_matrix,
+  method = "color",
+  type = "upper",
+  p.mat = p_matrix,
+  sig.level = c(0.001, 0.01, 0.05),
+  insig = "label_sig",
+  pch.cex = 1.2,
+  pch.col = "black",
+  diag = FALSE
+)
