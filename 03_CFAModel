@@ -21,6 +21,139 @@ df_cfa <- subset(df_cleanp, select = c(NACCID, NACCAGE, NACCSEX,
                                         VISIONnew,
                                        DECCLCOG, NACCMOCAnew, NORMCOGnew, DEMENTED, NACCUDSD))
 
+## Exclusion of IDs and covariates
+df_cfa2 <- subset(df_cleanp, select = c(
+                                       EDUCnew, NACCEDULVLnew,
+                                       HYPERTENnew, HYPERTnew, BPSYS, BPDIAS,
+                                       DIABETESnew,
+                                       HYPERCHOnew, HYPCHOL,
+                                       NACCBMI, 
+                                       MARISTATnew, NACCLIVSnew,
+                                       TOBAC100, TOBAC30,
+                                       ALCOCCAS, ALCOHOLnew,
+                                       NACCDEP, DEP2YRS, DEPOTHR, NACCGDS, DEPTREATnew,
+                                       NACCANXnew, ANXIETYnew,
+                                       NACCTBI, TBInew, TBIBRIEF, TBIEXTEN,TBIWOLOS, 
+                                       SLEEPAP, RBDnew, INSOMNnew, OTHSLEEPnew, 
+                                       HEARINGnew,
+                                       VISIONnew,
+                                       DECCLCOG, NACCMOCAnew, NORMCOGnew, DEMENTED, NACCUDSD))
+
+
+df_cor2<- df_cfa %>%
+  left_join(data_imaging_filtered_p, by = "NACCID")
+
+
+#### Initial attempt creating single CFAs for each MRF; No degrees of freedom, underdefined, new method necessary
+edu <- '
+    Education =~ EDUCnew + NACCEDULVLnew
+'
+
+fiteduc <- cfa(edu, data = df_scaled)
+
+summary(fiteduc, standardized = TRUE, fit.measures = TRUE)
+
+
+
+#### CFA including everything, to improve model identification
+
+### modelcfa produced a lot of warnings, identifying many variables as derivatives of others
+modelcfa <- '
+  Education =~ EDUCnew + NACCEDULVLnew
+  Hypertension =~ HYPERTENnew + HYPERTnew + BPSYS + BPDIAS
+  Diabetes =~ DIABETESnew
+  Cholesterol =~ HYPERCHOnew + HYPCHOL
+  Obesity =~ NACCBMI
+  SocialIsolation =~ MARISTATnew + NACCLIVSnew
+  Smoking =~ TOBAC100 + TOBAC30
+  Alcohol =~ ALCOCCAS + ALCOHOLnew
+  Depression =~ NACCDEP + DEP2YRS + DEPOTHR + NACCGDS + DEPTREATnew
+  Anxiety =~ NACCANXnew + ANXIETYnew
+  TBI =~ NACCTBI + TBInew + TBIBRIEF + TBIEXTEN + TBIWOLOS
+  Sleep =~ SLEEPAP + RBDnew + INSOMNnew + OTHSLEEPnew
+  Hearing =~ HEARINGnew
+  Vision =~ VISIONnew
+'
+
+## cleaned model
+modelcfa2 <- '
+  Education =~ EDUCnew + NACCEDULVLnew
+  Hypertension =~ HYPERTENnew + BPSYS + BPDIAS
+  SocialIsolation =~ MARISTATnew + NACCLIVSnew
+  Alcohol =~ ALCOCCAS + ALCOHOLnew
+  Depression =~ NACCDEP + NACCGDS + DEPTREATnew
+  Sleep =~ SLEEPAP + RBDnew + INSOMNnew + OTHSLEEPnew
+'
+
+## Defining categorical variables
+categorical_vars <- c(
+  "HYPERTENnew",
+  "HYPERCHOnew",
+  "MARISTATnew",
+  "NACCLIVSnew", "smokingnew", "ALCOCCAS", "ALCOHOLnew",
+  "NACCDEP","DEPTREATnew",
+  "SLEEPAP", "RBDnew", "INSOMNnew", "OTHSLEEPnew",
+  "DECCLCOG", "DEMENTED"
+)
+
+df_scaled <- as.data.frame(scale(df_cfa2))
+
+fitcfa2 <- cfa(
+  modelcfa2,
+  data = df_scaled,
+  estimator = "WLSMV",
+  ordered = categorical_vars,
+  std.lv = TRUE
+)
+
+summary(fitcfa2, fit.measures = T, standardized = T)
+
+pe <- parameterEstimates(fitcfa2, standardized = TRUE)
+
+subset(pe, op == "~~" & lhs == rhs & est < 0)
+
+## Note: 
+'NACCTBI derived from HEADINJURY, TBI, TRAUMBRF, TRAUMCHR and TRAUMEXTm so best to only keep NACCTBI
+NACCDEP derived from DEP2YRS and DEPOTHR; And NACCANX from ANXIETY
+Hypchol and Hyperchonew are the same just for different versions and hyperchonew measures more nuanced, because active/inactive, so hypchol will be excluded
+Tobac30 and Tobac 100 will be merged to one variable representing former, present, never
+Hypert and hyperten are the same in different versions so hyperten will be kept as it is more nuanced'
+
+df_cfa <- df_cfa %>%
+  mutate(smokingnew = case_when(
+    TOBAC30 == 1 ~ 2,
+    TOBAC30 == 0 & TOBAC100 == 1 ~ 1,
+    TOBAC30 == 0 & TOBAC100 == 0 ~ 0,
+    TRUE ~ NA_real_
+  ))
+
+table(df_cfa$TOBAC100, useNA = "always")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+'
 ############### CFA for lifestyles ############
 ###############################################
 ## Diabetes, Obesity, Vision, Alcohol and Hearing only one indicator so no latent variable necessary
@@ -131,6 +264,7 @@ print(cog_result$loadings, cutoff = 0.1)
 mean(cog_result$communality) #xxx
 cog_loadings_df <- as.data.frame(cog_result$scores)
 cog_loadings_df$COGNITION <- cog_loadings_df$ML1
+'
 
 '
 Next up, is 
