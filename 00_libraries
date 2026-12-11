@@ -73,13 +73,12 @@ View(imaging1_filtered)
 
 ########### SELECT DATA ###############
 ######################################
-
 ## Whole dataset
 questionnaire_filtered #lifestyle and demografics
 imaging1_filtered #meta data imaging
 Imaging2 #Imaging data
 
-
+ncol(questionnaire_filtered)
 ## Select variables that I need based on manual selection of variables related to Livingston et al. (2024)
 ## link to dictionary: https://files.alz.washington.edu/documentation/uds4-rdd.pdf 
 # Create subset ## ONLY RELEVANT VARIABLES FOR CROSS SECTIONAL WILL BE CONSIDERED, BUT LONGITUDINAL (REPETITION) ARE AVAILABLE (E.G.NACCAVST, NACCDAYS, NACCFDYS)
